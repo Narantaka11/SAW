@@ -54,9 +54,9 @@ php -l public\api.php
 
 ## Deployment Vercel + Neon
 
-Vercel belum menyediakan runtime PHP Functions resmi untuk aplikasi ini. Deployment berikut memakai Container Runtime Vercel (Beta) melalui `Dockerfile` dan Neon PostgreSQL untuk penyimpanan persisten. SQLite lokal tetap dipakai saat `DATABASE_URL` tidak diatur.
+Deployment Vercel memakai Container Runtime (Beta) melalui `Dockerfile.vercel` dan Neon PostgreSQL untuk penyimpanan persisten. File `Dockerfile.vercel` secara eksplisit memilih preset Container; `Dockerfile` tetap digunakan untuk build lokal. SQLite lokal tetap dipakai saat `DATABASE_URL` tidak diatur.
 
-1. Hubungkan repository ke Vercel dan pastikan project memakai Container Runtime yang mendukung `Dockerfile` pada root repository.
+1. Hubungkan repository ke Vercel. Pastikan **Framework Preset** project adalah **Container**; `Dockerfile.vercel` pada root repository juga menandai deployment untuk preset Container.
 2. Tambahkan Neon melalui Vercel Marketplace. Atur `DATABASE_URL` memakai connection string PostgreSQL pooled Neon untuk environment Production (dan Preview bila diperlukan).
 3. Atur environment `APP_STORAGE_DIR=/tmp/saw-app`, `APP_READ_ONLY=true`, dan `APP_REQUIRE_POSTGRES=true`. Jangan menambahkan connection string atau file dataset ke Git.
 4. Deploy. Build sengaja tidak menyertakan SQLite lokal, workbook, dokumen penelitian, atau hasil ekspor. Jika database belum diisi, aplikasi menampilkan data belum tersedia.
