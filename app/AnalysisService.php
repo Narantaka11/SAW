@@ -1169,23 +1169,34 @@ final class AnalysisService
         }
         $minimum = (float) $limits['minimum'];
         $maximum = (float) $limits['maximum'];
-        $bucketLimit = $this->database->driver() === 'pgsql' ? 'LEAST' : 'MIN';
-        $statement = $this->database->pdo()->prepare(
-            'SELECT CASE WHEN :range = 0 THEN 0
-                         ELSE ' . $bucketLimit . '(9, CAST(((score - :minimum) / :range) * 10 AS INTEGER))
-                    END AS bucket,
-                    COUNT(*) AS total
-             FROM ranking_values WHERE scenario_id = :scenario_id
-             GROUP BY bucket ORDER BY bucket'
-        );
-        $statement->execute([
-            ':range' => $maximum - $minimum,
-            ':minimum' => $minimum,
-            ':scenario_id' => $scenarioId,
-        ]);
         $counts = array_fill(0, 10, 0);
-        foreach ($statement->fetchAll() as $row) {
-            $counts[(int) $row['bucket']] = (int) $row['total'];
+        $range = $maximum - $minimum;
+        if ($range === 0.0) {
+            $statement = $this->database->pdo()->prepare(
+                'SELECT COUNT(*) FROM ranking_values WHERE scenario_id = :scenario_id'
+            );
+            $statement->execute([':scenario_id' => $scenarioId]);
+            $counts[0] = (int) $statement->fetchColumn();
+        } else {
+            $bucketLimit = $this->database->driver() === 'pgsql' ? 'LEAST' : 'MIN';
+            $statement = $this->database->pdo()->prepare(
+                'SELECT ' . $bucketLimit . '(
+                            9,
+                            CAST(((score - CAST(:minimum AS DOUBLE PRECISION))
+                                  / CAST(:range AS DOUBLE PRECISION)) * 10 AS INTEGER)
+                        ) AS bucket,
+                        COUNT(*) AS total
+                 FROM ranking_values WHERE scenario_id = :scenario_id
+                 GROUP BY bucket ORDER BY bucket'
+            );
+            $statement->execute([
+                ':range' => $range,
+                ':minimum' => $minimum,
+                ':scenario_id' => $scenarioId,
+            ]);
+            foreach ($statement->fetchAll() as $row) {
+                $counts[(int) $row['bucket']] = (int) $row['total'];
+            }
         }
 
         return array_map(static fn (int $bucket, int $total): array => [

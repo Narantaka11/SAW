@@ -150,7 +150,19 @@ try {
     );
     expect($service->configuration()['types']['AKC'] === 'Benefit', 'Konfigurasi Cost invalid tidak boleh menimpa pengaturan aktif.');
 
+    $database->pdo()->exec(
+        'UPDATE teachers
+         SET ach = 50, akc = 50, pbr = 50, pgp = 50, itb = 50, missing_mask = 0'
+    );
+    $database->saveMetadata('dataset_hash', hash('sha256', 'equal-score-fixture'));
+    $equalScoreOverview = $service->overview();
+    expect(
+        array_sum(array_column($equalScoreOverview['distribution'], 'count')) === 5,
+        'Distribusi skor harus tetap mencakup semua guru ketika rentang skor nol.'
+    );
+
     $database->pdo()->exec('UPDATE teachers SET ach = 0');
+    $database->saveMetadata('dataset_hash', hash('sha256', 'zero-benefit-fixture'));
     expectException(
         static fn () => $service->overview(),
         'Normalisasi Benefit harus ditolak jika seluruh nilai kriteria bernilai nol.'
