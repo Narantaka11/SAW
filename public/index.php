@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#102a43">
     <title>SAW Guru · Evaluasi berbasis kriteria</title>
-    <link rel="stylesheet" href="/assets/styles.css">
+    <link rel="stylesheet" href="/assets/styles.css?v=<?= filemtime(__DIR__ . '/assets/styles.css') ?>">
 </head>
 <body>
     <div class="app-shell">
@@ -14,19 +14,63 @@
                 <span class="brand-mark">S</span>
                 <span><strong>SAW Guru</strong><small>Prototype penelitian</small></span>
             </a>
-            <div class="sidebar-caption">WORKSPACE</div>
             <nav class="navigation" aria-label="Navigasi utama">
-                <button class="nav-item active" data-page="dashboard"><span>⌂</span>Dashboard</button>
-                <button class="nav-item" data-page="teachers"><span>▤</span>Data Guru</button>
-                <button class="nav-item" data-page="criteria"><span>◎</span>Kriteria</button>
-                <button class="nav-item" data-page="weights"><span>◉</span>Bobot Kriteria</button>
-                <button class="nav-item" data-page="calculation"><span>∑</span>Perhitungan SAW</button>
-                <button class="nav-item" data-page="ranking"><span>☷</span>Ranking Guru</button>
-                <button class="nav-item" data-page="sensitivity"><span>↗</span>Analisis Sensitivitas</button>
-                <button class="nav-item" data-page="quality"><span>◌</span>Missing Data</button>
-                <button class="nav-item" data-page="detail"><span>◉</span>Detail Guru</button>
-                <button class="nav-item" data-page="reports"><span>▧</span>Laporan</button>
-                <button class="nav-item" data-page="settings"><span>⚙</span>Pengaturan</button>
+                <div class="nav-group">
+                    <span class="sidebar-caption">RINGKASAN</span>
+                    <button class="nav-item active" data-page="dashboard" aria-current="page">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/></svg>
+                        Dashboard
+                    </button>
+                </div>
+                <div class="nav-group">
+                    <span class="sidebar-caption">DATA &amp; KRITERIA</span>
+                    <button class="nav-item" data-page="teachers">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 20v-1.5a3.5 3.5 0 0 0-3.5-3.5h-5A3.5 3.5 0 0 0 4 18.5V20"/><circle cx="10" cy="8" r="3.5"/><path d="M16 4.7a3.5 3.5 0 0 1 0 6.6M17 15h.5a3.5 3.5 0 0 1 3.5 3.5V20"/></svg>
+                        Data Guru
+                    </button>
+                    <button class="nav-item" data-page="criteria">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><path d="m3.5 6 1.2 1.2L7 4.8M3.5 12l1.2 1.2L7 10.8M3.5 18l1.2 1.2L7 16.8"/></svg>
+                        Kriteria
+                    </button>
+                    <button class="nav-item" data-page="quality">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3.5h7l4 4V20a1 1 0 0 1-1 1H7a2 2 0 0 1-2-2V5.5a2 2 0 0 1 2-2Z"/><path d="M14 3.5v5h5M12 12v4M12 18.5h.01"/></svg>
+                        Missing Data
+                    </button>
+                </div>
+                <div class="nav-group">
+                    <span class="sidebar-caption">ANALISIS SAW</span>
+                    <button class="nav-item" data-page="weights">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="9" cy="6" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="8" cy="18" r="2"/></svg>
+                        Bobot Kriteria
+                    </button>
+                    <button class="nav-item" data-page="calculation">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 4H6l7 8-7 8h12"/><path d="M16 4h2M16 20h2"/></svg>
+                        Perhitungan SAW
+                    </button>
+                    <button class="nav-item" data-page="ranking">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V11M10 20V5M16 20v-7M22 20H2"/></svg>
+                        Ranking Guru
+                    </button>
+                    <button class="nav-item" data-page="sensitivity">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17 9 11l4 4 8-9"/><path d="M15 6h6v6"/></svg>
+                        Analisis Sensitivitas
+                    </button>
+                    <button class="nav-item" data-page="detail">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0M19 4v4M17 6h4"/></svg>
+                        Detail Guru
+                    </button>
+                </div>
+                <div class="nav-group">
+                    <span class="sidebar-caption">PENELITIAN</span>
+                    <button class="nav-item" data-page="reports">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3.5h7l4 4V20a1 1 0 0 1-1 1H7a2 2 0 0 1-2-2V5.5a2 2 0 0 1 2-2Z"/><path d="M14 3.5v5h5M8 12h8M8 16h8"/></svg>
+                        Laporan
+                    </button>
+                    <button class="nav-item" data-page="settings">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h8M16 7h4M4 17h4M12 17h8"/><circle cx="14" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>
+                        Pengaturan
+                    </button>
+                </div>
             </nav>
             <div class="sidebar-note">
                 <span class="status-dot"></span>
@@ -35,9 +79,13 @@
             <div class="sidebar-footer">SAW · Analisis yang transparan</div>
         </aside>
 
+        <button class="sidebar-backdrop" id="sidebar-backdrop" type="button" aria-label="Tutup navigasi" hidden></button>
+
         <main class="main-area">
             <header class="topbar">
-                <button class="mobile-menu" id="mobile-menu" aria-label="Buka navigasi">☰</button>
+                <button class="mobile-menu" id="mobile-menu" aria-label="Buka navigasi" aria-controls="sidebar" aria-expanded="false">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+                </button>
                 <div class="breadcrumb"><span>Penelitian</span><b>/</b><strong id="breadcrumb-title">Dashboard</strong></div>
                 <div class="topbar-actions">
                     <span class="dataset-status" id="dataset-status">Memeriksa dataset…</span>
@@ -48,7 +96,7 @@
 
             <div class="content" id="content">
                 <section class="page active" id="page-dashboard" data-title="Dashboard">
-                    <div class="page-heading">
+                    <div class="page-heading dashboard-heading">
                         <div><div class="eyebrow">SISTEM PENUNJANG KEPUTUSAN · 2025</div><h1>Evaluasi Guru SD dengan SAW</h1>
                             <p>Ringkasan rekomendasi berbasis kriteria, bobot aktif, dan strategi data yang dipilih.</p></div>
                         <label class="inline-control">Skenario
@@ -65,27 +113,31 @@
                     </div>
                     <div class="dashboard-grid">
                         <article class="panel winner-panel">
-                            <div class="panel-heading"><div><div class="eyebrow">PERINGKAT 1</div><h2>Prioritas evaluasi tinggi</h2></div><span class="tag tag-accent" id="winner-scenario">Baseline</span></div>
+                            <div class="panel-heading"><div><div class="eyebrow">RINGKASAN PEMERINGKATAN</div><h2>Prioritas evaluasi tinggi</h2></div><span class="tag tag-accent" id="winner-scenario">Baseline</span></div>
                             <div class="winner-content" id="winner-content"><span class="empty-state">Data tidak tersedia</span></div>
                             <p class="fine-print">Peringkat merupakan rekomendasi sesuai kriteria dan bobot yang dipilih; bukan penilaian mutlak.</p>
                         </article>
-                        <article class="panel">
-                            <div class="panel-heading"><div><div class="eyebrow">SEBARAN ALTERNATIF</div><h2>Distribusi skor SAW</h2></div></div>
+                        <article class="panel distribution-panel">
+                            <div class="panel-heading"><div><div class="eyebrow">SEBARAN ALTERNATIF</div><h2>Distribusi skor SAW</h2><p class="panel-subtitle">Jumlah alternatif pada setiap nilai skor.</p></div></div>
+                            <div class="chart-meta"><span>Jumlah guru</span><span id="distribution-summary">Data tidak tersedia</span></div>
                             <div class="chart-wrap"><canvas id="score-chart" aria-label="Distribusi skor SAW"></canvas></div>
+                            <p class="chart-axis-label">Nilai skor SAW</p>
                         </article>
                     </div>
                     <article class="panel top-ten-panel">
                         <div class="panel-heading"><div><div class="eyebrow">HASIL EVALUASI BERBASIS KRITERIA</div><h2>Top 10 guru</h2></div>
-                            <button class="button button-quiet" data-page="ranking">Lihat ranking <span>→</span></button></div>
+                            <button class="button button-quiet" data-page="ranking">Lihat ranking
+                                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 5l7 7-7 7"/></svg>
+                            </button></div>
                         <div class="table-scroll"><table><thead><tr><th>Rank</th><th>ID guru</th><th>Skor SAW</th><th>ACH</th><th>AKC</th><th>PBR</th><th>PGP</th><th>ITB</th></tr></thead><tbody id="top-ten-body"></tbody></table></div>
                     </article>
                     <div class="dashboard-grid dashboard-grid-bottom">
-                        <article class="panel">
-                            <div class="panel-heading"><div><div class="eyebrow">PERUBAHAN PEMERINGKATAN</div><h2>Dampak perubahan bobot</h2></div></div>
+                        <article class="panel sensitivity-chart-panel">
+                            <div class="panel-heading"><div><div class="eyebrow">DIBANDINGKAN DENGAN BASELINE</div><h2>Alternatif berubah peringkat</h2><p class="panel-subtitle">Jumlah guru dengan posisi berbeda saat satu bobot dinaikkan.</p></div></div>
                             <div class="chart-wrap chart-wrap-short"><canvas id="change-chart" aria-label="Perubahan ranking akibat perubahan bobot"></canvas></div>
                         </article>
-                        <article class="panel">
-                            <div class="panel-heading"><div><div class="eyebrow">ANALISIS SENSITIVITAS</div><h2>Sensitivitas setiap kriteria</h2></div></div>
+                        <article class="panel sensitivity-chart-panel">
+                            <div class="panel-heading"><div><div class="eyebrow">DIBANDINGKAN DENGAN BASELINE</div><h2>Rata-rata perubahan skor SAW</h2><p class="panel-subtitle">Perubahan skor absolut rata-rata pada setiap skenario.</p></div></div>
                             <div class="chart-wrap chart-wrap-short"><canvas id="sensitivity-chart" aria-label="Sensitivitas kriteria"></canvas></div>
                         </article>
                     </div>
@@ -174,7 +226,23 @@
 
                 <section class="page" id="page-reports" data-title="Laporan">
                     <div class="page-heading"><div><div class="eyebrow">DOKUMENTASI PENELITIAN</div><h1>Laporan &amp; Ekspor</h1><p>Ekspor workbook yang dapat diaudit dari data, konfigurasi, dan hasil pemrosesan aktual.</p></div></div>
-                    <div class="reports-grid"><article class="panel report-card"><span class="report-icon">▦</span><h2>Workbook penelitian</h2><p>Dataset cleaning, matriks keputusan dan normalisasi, bobot, skor dan ranking, analisis sensitivitas, statistik missing, serta parameter proses.</p><button class="button button-primary" data-action="export-report">Unduh laporan Excel</button></article><article class="panel report-card"><span class="report-icon">▤</span><h2>Daftar data guru</h2><p>Nilai awal, skor SAW, dan ranking pada skenario yang dipilih.</p><button class="button button-secondary" data-action="export-teachers">Unduh Excel</button></article><article class="panel report-card"><span class="report-icon">▧</span><h2>Dokumen PDF</h2><p>Buka dialog cetak browser dan pilih “Save as PDF”.</p><button class="button button-secondary" data-action="print">Cetak / simpan PDF</button></article></div>
+                    <div class="reports-grid">
+                        <article class="panel report-card">
+                            <span class="report-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 3.5h8l4 4V20a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V5a1.5 1.5 0 0 1 1.5-1.5Z"/><path d="M14 3.5v5h5M8 12h8M8 16h8"/></svg></span>
+                            <h2>Workbook penelitian</h2><p>Dataset cleaning, matriks keputusan dan normalisasi, bobot, skor dan ranking, analisis sensitivitas, statistik missing, serta parameter proses.</p>
+                            <button class="button button-primary" data-action="export-report">Unduh laporan Excel</button>
+                        </article>
+                        <article class="panel report-card">
+                            <span class="report-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 4.5h16v15H4zM4 9h16M9 9v10.5M14 9v10.5"/><path d="m6.5 6.7 1 1 1.8-2"/></svg></span>
+                            <h2>Daftar data guru</h2><p>Nilai awal, skor SAW, dan ranking pada skenario yang dipilih.</p>
+                            <button class="button button-secondary" data-action="export-teachers">Unduh Excel</button>
+                        </article>
+                        <article class="panel report-card">
+                            <span class="report-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 3.5h8l4 4V20a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V5a1.5 1.5 0 0 1 1.5-1.5Z"/><path d="M14 3.5v5h5M8 12h8M8 16h5"/></svg></span>
+                            <h2>Dokumen PDF</h2><p>Buka dialog cetak browser dan pilih “Save as PDF”.</p>
+                            <button class="button button-secondary" data-action="print">Cetak / simpan PDF</button>
+                        </article>
+                    </div>
                     <article class="panel"><div class="panel-heading"><div><div class="eyebrow">JEJAK REPRODUKSIBILITAS</div><h2>Parameter pemrosesan</h2></div></div><dl class="metadata-list" id="report-metadata"></dl></article>
                     <div class="callout callout-warning">Tidak ada nilai penelitian yang dihasilkan secara dummy. Jika dataset belum diimpor, statistik dan hasil ditampilkan sebagai “data tidak tersedia”.</div>
                 </section>
@@ -189,6 +257,6 @@
         </main>
     </div>
     <div class="toast-region" id="toast-region" aria-live="polite"></div>
-    <script src="/assets/app.js" defer></script>
+    <script src="/assets/app.js?v=<?= filemtime(__DIR__ . '/assets/app.js') ?>" defer></script>
 </body>
 </html>

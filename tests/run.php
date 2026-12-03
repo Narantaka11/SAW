@@ -102,6 +102,10 @@ try {
     $detail = $service->teacherDetail('Guru-M');
     expect($detail['criteria'][0]['imputedValue'] === 75.0, 'Nilai missing harus diimputasi menggunakan median aktual.');
     expect($detail['score'] !== null, 'Guru imputasi harus mendapatkan skor SAW.');
+    expect(
+        abs($detail['score'] - $detail['calculatedScore']) < 0.000000000001,
+        'Skor tersimpan untuk median integer harus sama dengan jumlah kontribusi pada rincian.'
+    );
     $strategyComparison = $service->strategyComparison();
     expect($strategyComparison['summary']['Complete Case']['rankedTeachers'] === 4, 'Perbandingan harus menjalankan Complete Case.');
     expect($strategyComparison['summary']['Median Imputation']['rankedTeachers'] === 5, 'Perbandingan harus menjalankan Median Imputation.');
@@ -110,6 +114,24 @@ try {
     expect(
         $service->strategyComparison()['metrics'] === $strategyComparison['metrics'],
         'Cache metrik perbandingan strategi harus mempertahankan hasil yang sama.'
+    );
+
+    $costTypes = array_fill_keys(['ACH', 'AKC', 'PBR', 'PGP', 'ITB'], 'Benefit');
+    $costTypes['PGP'] = 'Cost';
+    $service->saveConfiguration([
+        'weights' => array_fill_keys(['ACH', 'AKC', 'PBR', 'PGP', 'ITB'], 0.2),
+        'types' => $costTypes,
+        'strategy' => 'Median Imputation',
+        'increasedWeight' => 0.4,
+    ]);
+    $costDetail = $service->teacherDetail('Guru-M');
+    expect(
+        abs($costDetail['criteria'][3]['normalized'] - 0.2) < 0.000000000001,
+        'Normalisasi Cost dengan nilai integer harus memakai pembagian floating point.'
+    );
+    expect(
+        abs($costDetail['score'] - $costDetail['calculatedScore']) < 0.000000000001,
+        'Skor tersimpan harus sama dengan rincian ketika normalisasi Cost memakai integer.'
     );
 
     $invalidWeights = array_fill_keys(['ACH', 'AKC', 'PBR', 'PGP', 'ITB'], 0.1);

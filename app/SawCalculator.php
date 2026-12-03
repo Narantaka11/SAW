@@ -165,8 +165,8 @@ final class SawCalculator
         foreach (self::CRITERIA as $criterion) {
             $column = $criterion['column'];
             $baseExpression = $types[$criterion['key']] === 'Cost'
-                ? '(' . $limits[$criterion['key']]['min'] . ' / ' . $valueExpressions[$column] . ')'
-                : '(' . $valueExpressions[$column] . ' / ' . $limits[$criterion['key']]['max'] . ')';
+                ? '(1.0 * ' . $limits[$criterion['key']]['min'] . ' / ' . $valueExpressions[$column] . ')'
+                : '(1.0 * ' . $valueExpressions[$column] . ' / ' . $limits[$criterion['key']]['max'] . ')';
             $scoreTerms[] = '(' . $weights[$criterion['key']] . ' * ' . $baseExpression . ')';
         }
 

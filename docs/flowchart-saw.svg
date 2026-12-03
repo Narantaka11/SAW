@@ -1,0 +1,169 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1320" height="2610" viewBox="0 0 1320 2610" role="img" aria-labelledby="title description">
+  <title id="title">Flowchart Sistem SPK Evaluasi Guru SD menggunakan metode SAW</title>
+  <desc id="description">Alur pemuatan dan validasi dataset, penanganan missing values dengan Complete Case atau Median Imputation, konfigurasi bobot dan tipe kriteria, normalisasi benefit atau cost, perhitungan skor SAW, pemeringkatan, analisis sensitivitas, dan penyajian hasil.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L10,5 L0,10 z" fill="#52677d"/>
+    </marker>
+    <style>
+      text { font-family: "Segoe UI", Arial, sans-serif; fill: #21364b; }
+      .title { font-size: 30px; font-weight: 700; fill: #17365d; }
+      .subtitle { font-size: 16px; fill: #63778b; }
+      .node { fill: #fff; stroke: #55799b; stroke-width: 2; }
+      .primary { fill: #eaf2f8; stroke: #315d81; stroke-width: 2.5; }
+      .decision { fill: #f3f7fb; stroke: #42627e; stroke-width: 2.2; }
+      .error { fill: #fff7ed; stroke: #b77932; stroke-width: 2; }
+      .terminal { fill: #17365d; stroke: #17365d; stroke-width: 2; }
+      .label { font-size: 17px; font-weight: 600; text-anchor: middle; dominant-baseline: middle; }
+      .small { font-size: 14px; font-weight: 400; fill: #51677c; text-anchor: middle; dominant-baseline: middle; }
+      .decision-label { font-size: 16px; font-weight: 650; text-anchor: middle; dominant-baseline: middle; }
+      .terminal-label { font-size: 18px; font-weight: 700; text-anchor: middle; dominant-baseline: middle; fill: #fff; }
+      .edge { fill: none; stroke: #52677d; stroke-width: 2.2; marker-end: url(#arrow); }
+      .edge-label { font-size: 14px; font-weight: 650; fill: #42627e; }
+      .note { font-size: 14px; fill: #63778b; }
+    </style>
+  </defs>
+  <rect width="1320" height="2610" fill="#f3f6fa"/>
+  <text x="660" y="46" class="title" text-anchor="middle">Flowchart Sistem SAW Evaluasi Guru SD</text>
+  <text x="660" y="76" class="subtitle" text-anchor="middle">Pemrosesan data, strategi missing values, perhitungan, pemeringkatan, dan analisis sensitivitas</text>
+
+  <g aria-label="Alur utama">
+    <ellipse class="terminal" cx="660" cy="130" rx="150" ry="34"/>
+    <text class="terminal-label" x="660" y="130">Mulai</text>
+
+    <rect class="primary" x="440" y="195" width="440" height="92" rx="16"/>
+    <text class="label" x="660" y="228">Pilih / muat workbook dataset</text>
+    <text class="small" x="660" y="258">Workbook sumber tidak diedit</text>
+
+    <path class="decision" d="M660 320 L800 385 L660 450 L520 385 Z"/>
+    <text class="decision-label" x="660" y="376">Dataset valid?</text>
+    <text class="small" x="660" y="394">Sheet · kolom · ID · tipe nilai</text>
+    <text class="small" x="660" y="414">Duplikasi · rentang</text>
+
+    <rect class="error" x="950" y="345" width="290" height="82" rx="14"/>
+    <text class="label" x="1095" y="373">Tampilkan kesalahan</text>
+    <text class="small" x="1095" y="400">Perbaiki workbook, lalu muat ulang</text>
+
+    <rect class="node" x="440" y="500" width="440" height="86" rx="14"/>
+    <text class="label" x="660" y="530">Simpan data sumber dan metadata</text>
+    <text class="small" x="660" y="557">NULL tetap NULL; dataset sumber dipertahankan</text>
+
+    <rect class="node" x="440" y="615" width="440" height="92" rx="14"/>
+    <text class="label" x="660" y="645">Hitung statistik kualitas data</text>
+    <text class="small" x="660" y="675">Missing per kriteria · guru lengkap · guru dengan missing</text>
+
+    <path class="decision" d="M660 735 L800 800 L660 865 L520 800 Z"/>
+    <text class="decision-label" x="660" y="790">Pilih strategi</text>
+    <text class="small" x="660" y="814">penanganan missing values</text>
+
+    <rect class="node" x="100" y="920" width="400" height="104" rx="14"/>
+    <text class="label" x="300" y="952">Complete Case</text>
+    <text class="small" x="300" y="982">Data tetap tersimpan; alternatif incomplete</text>
+    <text class="small" x="300" y="1003">tidak disertakan dalam pemeringkatan</text>
+
+    <rect class="node" x="820" y="920" width="400" height="104" rx="14"/>
+    <text class="label" x="1020" y="952">Median Imputation</text>
+    <text class="small" x="1020" y="982">Median dari nilai tersedia untuk analisis;</text>
+    <text class="small" x="1020" y="1003">nilai NULL sumber tetap dipertahankan</text>
+
+    <rect class="primary" x="440" y="1080" width="440" height="98" rx="16"/>
+    <text class="label" x="660" y="1112">Konfigurasi analisis</text>
+    <text class="small" x="660" y="1143">Bobot kriteria · Benefit/Cost · bobot skenario</text>
+
+    <path class="decision" d="M660 1210 L800 1275 L660 1340 L520 1275 Z"/>
+    <text class="decision-label" x="660" y="1267">Konfigurasi valid?</text>
+    <text class="small" x="660" y="1291">Bobot tidak negatif dan total = 1</text>
+
+    <rect class="error" x="950" y="1235" width="290" height="82" rx="14"/>
+    <text class="label" x="1095" y="1263">Validasi bobot / tipe</text>
+    <text class="small" x="1095" y="1290">Perbaiki lalu simpan kembali</text>
+
+    <rect class="primary" x="440" y="1410" width="440" height="88" rx="16"/>
+    <text class="label" x="660" y="1440">Bentuk matriks keputusan X</text>
+    <text class="small" x="660" y="1468">Nilai kriteria untuk alternatif yang dianalisis</text>
+
+    <path class="decision" d="M660 1530 L800 1595 L660 1660 L520 1595 Z"/>
+    <text class="decision-label" x="660" y="1587">Tipe kriteria?</text>
+    <text class="small" x="660" y="1611">Normalisasi sesuai Benefit atau Cost</text>
+
+    <rect class="node" x="95" y="1720" width="450" height="106" rx="14"/>
+    <text class="label" x="320" y="1753">Benefit</text>
+    <text class="small" x="320" y="1784">rᵢⱼ = xᵢⱼ / max(xⱼ)</text>
+    <text class="small" x="320" y="1806">Maksimum nol tidak dapat dinormalisasi</text>
+
+    <rect class="node" x="775" y="1720" width="450" height="106" rx="14"/>
+    <text class="label" x="1000" y="1753">Cost</text>
+    <text class="small" x="1000" y="1784">rᵢⱼ = min(xⱼ) / xᵢⱼ</text>
+    <text class="small" x="1000" y="1806">Nilai nol sebagai penyebut ditolak</text>
+
+    <rect class="primary" x="440" y="1880" width="440" height="90" rx="16"/>
+    <text class="label" x="660" y="1912">Hitung skor preferensi SAW</text>
+    <text class="small" x="660" y="1942">Vᵢ = Σ (wⱼ × rᵢⱼ)</text>
+
+    <rect class="primary" x="440" y="2000" width="440" height="88" rx="16"/>
+    <text class="label" x="660" y="2030">Urutkan alternatif</text>
+    <text class="small" x="660" y="2059">Skor terbesar ke terkecil; seri diurutkan dengan ID</text>
+
+    <path class="decision" d="M660 2120 L800 2185 L660 2250 L520 2185 Z"/>
+    <text class="decision-label" x="660" y="2177">Analisis sensitivitas?</text>
+    <text class="small" x="660" y="2201">Opsional untuk menguji perubahan bobot</text>
+
+    <rect class="node" x="90" y="2300" width="440" height="100" rx="14"/>
+    <text class="label" x="310" y="2333">Hasil utama</text>
+    <text class="small" x="310" y="2364">Dashboard · ranking · detail · missing data</text>
+
+    <rect class="node" x="790" y="2300" width="440" height="100" rx="14"/>
+    <text class="label" x="1010" y="2333">Analisis sensitivitas</text>
+    <text class="small" x="1010" y="2364">Skor · perubahan ranking · korelasi · Top-K</text>
+
+    <rect class="primary" x="440" y="2440" width="440" height="84" rx="16"/>
+    <text class="label" x="660" y="2470">Sajikan dan ekspor hasil</text>
+    <text class="small" x="660" y="2498">Simpan parameter untuk reproduksibilitas</text>
+
+    <ellipse class="terminal" cx="660" cy="2570" rx="150" ry="30"/>
+    <text class="terminal-label" x="660" y="2570">Selesai</text>
+  </g>
+
+  <g aria-label="Penghubung alur" class="edge">
+    <path d="M660 164 L660 195"/>
+    <path d="M660 287 L660 320"/>
+    <path d="M660 450 L660 500"/>
+    <path d="M800 385 L950 385"/>
+    <path d="M950 385 L910 385 L910 241 L880 241"/>
+    <path d="M660 586 L660 615"/>
+    <path d="M660 707 L660 735"/>
+    <path d="M520 800 L300 800 L300 920"/>
+    <path d="M800 800 L1020 800 L1020 920"/>
+    <path d="M300 1024 L300 1050 L660 1050 L660 1080"/>
+    <path d="M1020 1024 L1020 1050 L660 1050"/>
+    <path d="M660 1178 L660 1210"/>
+    <path d="M800 1275 L950 1275"/>
+    <path d="M950 1275 L910 1275 L910 1129 L880 1129"/>
+    <path d="M660 1340 L660 1410"/>
+    <path d="M660 1498 L660 1530"/>
+    <path d="M520 1595 L320 1595 L320 1720"/>
+    <path d="M800 1595 L1000 1595 L1000 1720"/>
+    <path d="M320 1826 L320 1855 L660 1855 L660 1880"/>
+    <path d="M1000 1826 L1000 1855 L660 1855"/>
+    <path d="M660 1970 L660 2000"/>
+    <path d="M660 2088 L660 2120"/>
+    <path d="M520 2185 L310 2185 L310 2300"/>
+    <path d="M800 2185 L1010 2185 L1010 2300"/>
+    <path d="M310 2400 L310 2420 L660 2420 L660 2440"/>
+    <path d="M1010 2400 L1010 2420 L660 2420"/>
+    <path d="M660 2524 L660 2540"/>
+  </g>
+  <g aria-label="Label kondisi">
+    <text class="edge-label" x="820" y="366">Tidak</text>
+    <text class="edge-label" x="673" y="478">Ya</text>
+    <text class="edge-label" x="376" y="785">Complete Case</text>
+    <text class="edge-label" x="884" y="785">Median Imputation</text>
+    <text class="edge-label" x="820" y="1256">Tidak</text>
+    <text class="edge-label" x="673" y="1370">Ya</text>
+    <text class="edge-label" x="390" y="1579">Benefit</text>
+    <text class="edge-label" x="868" y="1579">Cost</text>
+    <text class="edge-label" x="390" y="2167">Tidak</text>
+    <text class="edge-label" x="885" y="2167">Ya</text>
+  </g>
+  <text class="note" x="660" y="2599" text-anchor="middle">Hasil merupakan rekomendasi berbasis kriteria dan parameter; bukan keputusan mutlak mengenai kualitas guru.</text>
+</svg>

@@ -21,6 +21,7 @@ const criterionMeta = [
 
 const numberFormat = new Intl.NumberFormat('id-ID', { maximumFractionDigits: 2 });
 const scoreFormat = new Intl.NumberFormat('id-ID', { minimumFractionDigits: 4, maximumFractionDigits: 6 });
+const binLabelFormat = new Intl.NumberFormat('id-ID', { minimumFractionDigits: 4, maximumFractionDigits: 4 });
 const percentFormat = new Intl.NumberFormat('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
 function escapeHTML(value) {
@@ -94,10 +95,27 @@ function setPage(page) {
     const target = document.getElementById(`page-${page}`);
     if (!target) return;
     document.querySelectorAll('.page').forEach(section => section.classList.toggle('active', section === target));
-    document.querySelectorAll('.nav-item').forEach(button => button.classList.toggle('active', button.dataset.page === page));
+    document.querySelectorAll('.nav-item').forEach(button => {
+        const active = button.dataset.page === page;
+        button.classList.toggle('active', active);
+        if (active) button.setAttribute('aria-current', 'page');
+        else button.removeAttribute('aria-current');
+    });
     document.getElementById('breadcrumb-title').textContent = target.dataset.title ?? 'Dashboard';
-    document.getElementById('sidebar').classList.remove('sidebar-open');
+    setSidebarOpen(false);
     void loadPage(page);
+}
+
+function setSidebarOpen(open) {
+    const sidebar = document.getElementById('sidebar');
+    const mobile = window.matchMedia('(max-width: 900px)').matches;
+    if (!open && mobile && (sidebar.contains(document.activeElement) || document.activeElement.id === 'sidebar-backdrop')) {
+        document.getElementById('mobile-menu').focus();
+    }
+    sidebar.classList.toggle('sidebar-open', open);
+    sidebar.inert = mobile && !open;
+    document.getElementById('sidebar-backdrop').hidden = !open;
+    document.getElementById('mobile-menu').setAttribute('aria-expanded', String(open));
 }
 
 function showDatasetStatus() {
@@ -140,32 +158,60 @@ function drawBars(canvasId, labels, values, options = {}) {
 
     const usableValues = values.map(value => Number(value) || 0);
     const maxValue = Math.max(...usableValues, 1);
-    const left = options.horizontal ? Math.min(144, width * 0.42) : 40;
+    const left = options.horizontal ? Math.min(136, width * 0.38) : 40;
     const right = 14;
-    const top = 16;
-    const bottom = options.horizontal ? 8 : 33;
+    const top = 14;
+    const bottom = options.horizontal ? 27 : 33;
     const plotWidth = Math.max(40, width - left - right);
     const plotHeight = Math.max(40, height - top - bottom);
-    context.font = '11px Inter, Segoe UI, sans-serif';
+    context.font = '10px Inter, Segoe UI, sans-serif';
     context.lineWidth = 1;
     context.strokeStyle = '#e4eaf0';
     context.fillStyle = '#7b8b9e';
 
     if (options.horizontal) {
+        if (!labels.length) {
+            context.textAlign = 'center';
+            context.textBaseline = 'middle';
+            context.fillText('Data tidak tersedia', width / 2, height / 2);
+            return;
+        }
+        for (let tick = 0; tick <= 4; tick++) {
+            const x = left + plotWidth * tick / 4;
+            context.strokeStyle = '#e7edf1';
+            context.beginPath();
+            context.moveTo(x, top);
+            context.lineTo(x, top + plotHeight);
+            context.stroke();
+            context.fillStyle = '#8291a0';
+            context.textAlign = 'center';
+            context.textBaseline = 'top';
+            context.fillText(formatNumber(Math.round(maxValue * tick / 4)), x, top + plotHeight + 7);
+        }
         const rowHeight = plotHeight / Math.max(1, labels.length);
         labels.forEach((label, index) => {
             const y = top + index * rowHeight;
             const barWidth = (usableValues[index] / maxValue) * plotWidth;
-            context.fillStyle = '#7288a2';
-            context.beginPath();
-            context.roundRect(left, y + rowHeight * 0.22, barWidth, Math.max(4, rowHeight * 0.56), 5);
-            context.fill();
+            if (barWidth > 0) {
+                context.fillStyle = usableValues[index] === maxValue ? '#356b8f' : '#9bb7c9';
+                context.beginPath();
+                context.roundRect(left, y + rowHeight * 0.24, barWidth, Math.max(4, rowHeight * 0.52), 4);
+                context.fill();
+            }
             context.fillStyle = '#56677b';
             context.textAlign = 'right';
             context.textBaseline = 'middle';
             context.fillText(label, left - 8, y + rowHeight / 2, left - 12);
-            context.textAlign = 'left';
-            if (barWidth > 24) context.fillText(options.valueFormat?.(usableValues[index]) ?? formatNumber(usableValues[index]), left + barWidth + 5, y + rowHeight / 2);
+            const valueLabel = options.valueFormat?.(usableValues[index]) ?? formatNumber(usableValues[index]);
+            const valueX = left + barWidth + 6;
+            if (valueX + context.measureText(valueLabel).width <= width - right) {
+                context.textAlign = 'left';
+                context.fillText(valueLabel, valueX, y + rowHeight / 2);
+            } else if (barWidth > context.measureText(valueLabel).width + 10) {
+                context.fillStyle = '#ffffff';
+                context.textAlign = 'right';
+                context.fillText(valueLabel, left + barWidth - 7, y + rowHeight / 2);
+            }
         });
         return;
     }
@@ -188,6 +234,88 @@ function drawBars(canvasId, labels, values, options = {}) {
         context.textAlign = 'center';
         context.textBaseline = 'top';
         context.fillText(String(label), x + barWidth / 2, top + plotHeight + 9, rowWidth);
+    });
+}
+
+function drawDistributionChart(canvasId, bins) {
+    const canvas = document.getElementById(canvasId);
+    if (!canvas || !canvas.isConnected || !canvas.getContext) return;
+    const bounds = canvas.getBoundingClientRect();
+    const width = Math.max(280, Math.floor(bounds.width));
+    const height = Math.max(180, Math.floor(bounds.height));
+    const ratio = window.devicePixelRatio || 1;
+    canvas.width = width * ratio;
+    canvas.height = height * ratio;
+    const context = canvas.getContext('2d');
+    context.scale(ratio, ratio);
+    context.clearRect(0, 0, width, height);
+
+    const summary = document.getElementById('distribution-summary');
+    const validBins = bins.filter(bin => Number.isFinite(Number(bin.count)) && Number(bin.count) >= 0);
+    const total = validBins.reduce((sum, bin) => sum + Number(bin.count), 0);
+    if (summary) {
+        summary.textContent = validBins.length
+            ? `${formatNumber(total)} alternatif · ${formatNumber(validBins.length)} nilai skor`
+            : 'Data tidak tersedia';
+    }
+    if (!validBins.length) {
+        canvas.setAttribute('aria-label', 'Distribusi skor SAW: data tidak tersedia');
+        context.fillStyle = '#718397';
+        context.font = '12px Inter, Segoe UI, sans-serif';
+        context.textAlign = 'center';
+        context.textBaseline = 'middle';
+        context.fillText('Data tidak tersedia', width / 2, height / 2);
+        return;
+    }
+
+    canvas.setAttribute('aria-label', `Distribusi skor SAW untuk ${formatNumber(total)} alternatif dalam ${formatNumber(validBins.length)} nilai skor`);
+    const values = validBins.map(bin => Number(bin.count));
+    const maximum = Math.max(...values, 1);
+    const peakIndex = values.indexOf(maximum);
+    const left = 62;
+    const right = 12;
+    const top = 10;
+    const bottom = 34;
+    const plotWidth = Math.max(40, width - left - right);
+    const plotHeight = Math.max(40, height - top - bottom);
+    const columnWidth = plotWidth / validBins.length;
+
+    context.font = '10px Inter, Segoe UI, sans-serif';
+    context.lineWidth = 1;
+    context.textBaseline = 'middle';
+    for (let step = 0; step <= 4; step++) {
+        const ratioValue = step / 4;
+        const y = top + plotHeight * (1 - ratioValue);
+        context.strokeStyle = '#e7edf1';
+        context.beginPath();
+        context.moveTo(left, y);
+        context.lineTo(left + plotWidth, y);
+        context.stroke();
+        context.fillStyle = '#7b8b9e';
+        context.textAlign = 'right';
+        context.fillText(formatNumber(Math.round(maximum * ratioValue)), left - 8, y);
+    }
+
+    validBins.forEach((bin, index) => {
+        const barHeight = (values[index] / maximum) * plotHeight;
+        const barWidth = Math.max(3, columnWidth * 0.62);
+        const x = left + index * columnWidth + (columnWidth - barWidth) / 2;
+        const y = top + plotHeight - barHeight;
+        if (barHeight > 0) {
+            context.fillStyle = index === peakIndex ? '#356b8f' : '#9bb7c9';
+            context.beginPath();
+            context.roundRect(x, y, barWidth, barHeight, [4, 4, 0, 0]);
+            context.fill();
+        }
+
+        if (validBins.length <= 8 || index % 2 === 0) {
+            context.fillStyle = '#687b8d';
+            context.textAlign = 'center';
+            context.textBaseline = 'top';
+            const labelValue = Number(bin.label);
+            const label = Number.isFinite(labelValue) ? binLabelFormat.format(labelValue) : String(bin.label);
+            context.fillText(label, x + barWidth / 2, top + plotHeight + 8, columnWidth);
+        }
     });
 }
 
@@ -239,7 +367,7 @@ function drawComparisonBars(canvasId, labels, values, means) {
 
 function drawDashboardCharts(data) {
     const distribution = data.distribution ?? [];
-    drawBars('score-chart', distribution.map(bin => bin.label), distribution.map(bin => bin.count), { height: 220 });
+    drawDistributionChart('score-chart', distribution);
     const nonBaseline = (data.sensitivity ?? []).filter(row => row.name !== 'Baseline');
     drawBars(
         'change-chart',
@@ -269,7 +397,7 @@ function renderDashboard(data) {
 
     const winner = data.winner;
     document.getElementById('winner-content').innerHTML = winner
-        ? `<div class="winner-id">${escapeHTML(winner.id)}</div><div class="winner-score">${formatScore(winner.score)}</div><div class="winner-caption">Skor SAW · peringkat 1 dari ${formatNumber(data.rankedTeachers)} guru yang dapat diranking</div>`
+        ? `<div class="winner-summary"><span class="winner-rank-marker" aria-hidden="true">01</span><div class="winner-id-block"><span class="winner-label">ID guru</span><strong class="winner-id">${escapeHTML(winner.id)}</strong></div><div class="winner-score-block"><span>Skor SAW</span><strong class="winner-score">${formatScore(winner.score)}</strong></div></div><div class="winner-caption">Peringkat 1 dari ${formatNumber(data.rankedTeachers)} guru yang dapat diranking.</div>`
         : '<span class="empty-state">Data tidak tersedia</span>';
     document.getElementById('top-ten-body').innerHTML = (data.topTen ?? []).filter(Boolean).map(row => `
         <tr><td><span class="rank-pill">${formatNumber(row.rank)}</span></td>
@@ -439,7 +567,7 @@ function clearOverview(message) {
     document.getElementById('dashboard-notice').hidden = false;
     document.getElementById('dashboard-notice').textContent = message;
     document.getElementById('winner-scenario').textContent = 'Tidak tersedia';
-    drawBars('score-chart', [], []);
+    drawDistributionChart('score-chart', []);
     drawBars('change-chart', [], [], { horizontal: true });
     drawBars('sensitivity-chart', [], [], { horizontal: true });
 }
@@ -667,8 +795,15 @@ document.getElementById('dataset-file').addEventListener('change', event => {
 });
 
 document.getElementById('mobile-menu').addEventListener('click', () => {
-    document.getElementById('sidebar').classList.toggle('sidebar-open');
+    const isOpen = document.getElementById('mobile-menu').getAttribute('aria-expanded') === 'true';
+    setSidebarOpen(!isOpen);
 });
+document.getElementById('sidebar-backdrop').addEventListener('click', () => setSidebarOpen(false));
+document.addEventListener('keydown', event => {
+    if (event.key === 'Escape') setSidebarOpen(false);
+});
+window.addEventListener('resize', () => setSidebarOpen(false));
+setSidebarOpen(false);
 
 document.getElementById('teacher-search').addEventListener('input', () => {
     window.clearTimeout(searchTimer);

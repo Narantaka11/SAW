@@ -1,0 +1,172 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1450" viewBox="0 0 1800 1450" role="img" aria-labelledby="title description">
+  <title id="title">Use case diagram Sistem Penunjang Keputusan Evaluasi Guru SD menggunakan SAW</title>
+  <desc id="description">Diagram use case dengan aktor Pengguna atau Peneliti yang mengimpor dataset, melihat dashboard dan data guru, mengonfigurasi analisis, meninjau perhitungan SAW, melakukan analisis sensitivitas, membandingkan strategi missing values, dan mengekspor laporan.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L10,5 L0,10 z" fill="#72869a"/>
+    </marker>
+    <marker id="includeArrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L10,5 L0,10 z" fill="#4d7394"/>
+    </marker>
+    <marker id="extendArrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L10,5 L0,10 z" fill="#9a6b32"/>
+    </marker>
+    <style>
+      text { font-family: "Segoe UI", Arial, sans-serif; fill: #21364b; }
+      .title { font-size: 30px; font-weight: 700; fill: #17365d; }
+      .subtitle { font-size: 16px; fill: #63778b; }
+      .boundary { fill: #ffffff; stroke: #8ea3b8; stroke-width: 2; }
+      .boundary-title { font-size: 20px; font-weight: 700; fill: #17365d; }
+      .group { fill: #f7f9fc; stroke: #d6e0e9; stroke-width: 1.5; }
+      .group-title { font-size: 16px; font-weight: 700; fill: #42627e; }
+      .case { fill: #ffffff; stroke: #55799b; stroke-width: 2; }
+      .primary { fill: #eaf2f8; stroke: #315d81; stroke-width: 2.4; }
+      .case-label { font-size: 14px; text-anchor: middle; dominant-baseline: middle; }
+      .primary-label { font-size: 15px; font-weight: 650; text-anchor: middle; dominant-baseline: middle; }
+      .association { fill: none; stroke: #899bad; stroke-width: 1.5; }
+      .include { fill: none; stroke: #4d7394; stroke-width: 1.8; stroke-dasharray: 8 6; marker-end: url(#includeArrow); }
+      .extend { fill: none; stroke: #9a6b32; stroke-width: 1.8; stroke-dasharray: 8 6; marker-end: url(#extendArrow); }
+      .include-label { font-size: 12px; fill: #476d8e; }
+      .actor { stroke: #17365d; stroke-width: 4; fill: none; stroke-linecap: round; }
+      .actor-label { font-size: 16px; font-weight: 700; text-anchor: middle; fill: #17365d; }
+      .note { font-size: 13px; fill: #63778b; }
+      .footer { font-size: 13px; fill: #63778b; }
+    </style>
+  </defs>
+  <rect width="1800" height="1450" fill="#f3f6fa"/>
+  <text x="900" y="46" class="title" text-anchor="middle">Use Case Diagram</text>
+  <text x="900" y="74" class="subtitle" text-anchor="middle">Sistem Penunjang Keputusan Evaluasi Guru SD · Simple Additive Weighting (SAW)</text>
+
+  <g aria-label="Aktor Pengguna atau Peneliti">
+    <circle class="actor" cx="105" cy="657" r="20"/>
+    <path class="actor" d="M105 677 L105 738 M105 690 L72 720 M105 690 L138 720 M105 738 L77 780 M105 738 L133 780"/>
+    <text class="actor-label" x="105" y="815">Pengguna /</text>
+    <text class="actor-label" x="105" y="837">Peneliti</text>
+    <text class="note" x="105" y="862" text-anchor="middle">Operator aplikasi</text>
+  </g>
+
+  <rect class="boundary" x="240" y="100" width="1515" height="1310" rx="18"/>
+  <text class="boundary-title" x="997" y="137" text-anchor="middle">Sistem Penunjang Keputusan Evaluasi Guru SD — SAW</text>
+
+  <rect class="group" x="275" y="160" width="1440" height="235" rx="14"/>
+  <text class="group-title" x="300" y="188">1. Dataset dan eksplorasi</text>
+  <rect class="group" x="275" y="415" width="1440" height="285" rx="14"/>
+  <text class="group-title" x="300" y="443">2. Konfigurasi dan perhitungan SAW</text>
+  <rect class="group" x="275" y="720" width="1440" height="340" rx="14"/>
+  <text class="group-title" x="300" y="748">3. Kualitas data dan analisis sensitivitas</text>
+  <rect class="group" x="275" y="1080" width="1440" height="270" rx="14"/>
+  <text class="group-title" x="300" y="1108">4. Pelaporan</text>
+
+  <!-- Associations and include dependencies are placed behind the use-case ellipses. -->
+  <g class="association">
+    <path d="M140 710 L360 230"/>
+    <path d="M140 710 L360 305"/>
+    <path d="M140 710 L360 365"/>
+    <path d="M140 710 L360 520"/>
+    <path d="M140 710 L360 640"/>
+    <path d="M140 710 L360 825"/>
+    <path d="M140 710 L360 930"/>
+    <path d="M140 710 L360 1020"/>
+    <path d="M140 710 L360 1200"/>
+    <path d="M140 710 L1295 1180"/>
+    <path d="M140 710 L840 1280"/>
+  </g>
+  <g class="include">
+    <path d="M620 230 L840 230"/>
+    <path d="M1215 230 L1295 230"/>
+    <path d="M620 305 L840 305"/>
+    <path d="M620 365 L840 365"/>
+    <path d="M620 520 L840 500"/>
+    <path d="M620 520 L1295 500"/>
+    <path d="M620 520 L840 570"/>
+    <path d="M620 520 L1295 570"/>
+    <path d="M620 640 L840 650"/>
+    <path d="M620 825 L840 825"/>
+    <path d="M1215 825 L1295 825"/>
+    <path d="M620 930 L840 920"/>
+    <path d="M620 930 L1295 920"/>
+    <path d="M620 930 L840 1010"/>
+    <path d="M620 1200 L840 1180"/>
+    <path d="M620 1020 L1295 1010"/>
+    <path d="M1295 365 L1295 403 L490 403 L490 392" class="extend"/>
+  </g>
+
+  <!-- Dataset and exploration. -->
+  <ellipse class="primary" cx="490" cy="230" rx="130" ry="34"/>
+  <text class="primary-label" x="490" y="230">Impor dataset XLSX</text>
+  <ellipse class="primary" cx="490" cy="305" rx="130" ry="34"/>
+  <text class="primary-label" x="490" y="305">Lihat dashboard</text>
+  <ellipse class="primary" cx="490" cy="365" rx="130" ry="27"/>
+  <text class="primary-label" x="490" y="365">Telusuri data guru / ranking</text>
+  <ellipse class="case" cx="1030" cy="230" rx="185" ry="34"/>
+  <text class="case-label" x="1030" y="230">Validasi kolom, ID, rentang, nilai</text>
+  <ellipse class="case" cx="1480" cy="230" rx="185" ry="34"/>
+  <text class="case-label" x="1480" y="230">Simpan nilai NULL, tanpa mengganti nol</text>
+  <ellipse class="case" cx="1030" cy="305" rx="185" ry="34"/>
+  <text class="case-label" x="1030" y="305">Lihat ringkasan, Top 10, dan grafik</text>
+  <ellipse class="case" cx="1030" cy="365" rx="185" ry="27"/>
+  <text class="case-label" x="1030" y="365">Cari, filter, urutkan, paginasi</text>
+  <ellipse class="case" cx="1480" cy="365" rx="185" ry="27"/>
+  <text class="case-label" x="1480" y="365">Buka detail dan skor per guru</text>
+
+  <!-- Configuration and SAW calculation. -->
+  <ellipse class="primary" cx="490" cy="520" rx="130" ry="40"/>
+  <text class="primary-label" x="490" y="520">Konfigurasi analisis</text>
+  <ellipse class="primary" cx="490" cy="640" rx="130" ry="36"/>
+  <text class="primary-label" x="490" y="640">Tinjau perhitungan SAW</text>
+  <ellipse class="case" cx="1030" cy="500" rx="185" ry="34"/>
+  <text class="case-label" x="1030" y="500">Atur bobot dan validasi total = 1</text>
+  <ellipse class="case" cx="1480" cy="500" rx="185" ry="34"/>
+  <text class="case-label" x="1480" y="500">Atur tipe Benefit / Cost</text>
+  <ellipse class="case" cx="1030" cy="570" rx="185" ry="34"/>
+  <text class="case-label" x="1030" y="570">Pilih Complete Case / Median</text>
+  <ellipse class="case" cx="1480" cy="570" rx="185" ry="34"/>
+  <text class="case-label" x="1480" y="570">Atur bobot skenario yang diuji</text>
+  <ellipse class="case" cx="1030" cy="650" rx="185" ry="34"/>
+  <text class="case-label" x="1030" y="650">Lihat matriks, normalisasi, kontribusi, skor</text>
+
+  <!-- Data quality and sensitivity analysis. -->
+  <ellipse class="primary" cx="490" cy="825" rx="130" ry="38"/>
+  <text class="primary-label" x="490" y="825">Lihat kriteria &amp;</text>
+  <text class="primary-label" x="490" y="844">data quality</text>
+  <ellipse class="primary" cx="490" cy="930" rx="130" ry="38"/>
+  <text class="primary-label" x="490" y="930">Analisis sensitivitas</text>
+  <ellipse class="primary" cx="490" cy="1020" rx="130" ry="32"/>
+  <text class="primary-label" x="490" y="1020">Bandingkan strategi missing</text>
+  <ellipse class="case" cx="1030" cy="825" rx="185" ry="34"/>
+  <text class="case-label" x="1030" y="825">Tampilkan jumlah &amp; persentase missing</text>
+  <ellipse class="case" cx="1480" cy="825" rx="185" ry="34"/>
+  <text class="case-label" x="1480" y="825">Lihat definisi bila codebook tersedia</text>
+  <ellipse class="case" cx="1030" cy="920" rx="185" ry="34"/>
+  <text class="case-label" x="1030" y="920">Bandingkan skor, rank, dan Top 10</text>
+  <ellipse class="case" cx="1480" cy="920" rx="185" ry="34"/>
+  <text class="case-label" x="1480" y="920">Spearman, Kendall, displacement, Top-K</text>
+  <ellipse class="case" cx="1030" cy="1010" rx="185" ry="32"/>
+  <text class="case-label" x="1030" y="1010">Guru yang masuk / keluar Top 10</text>
+  <ellipse class="case" cx="1480" cy="1010" rx="185" ry="32"/>
+  <text class="case-label" x="1480" y="1010">Bandingkan ranking pada cohort sama</text>
+
+  <!-- Reporting. -->
+  <ellipse class="primary" cx="490" cy="1200" rx="130" ry="38"/>
+  <text class="primary-label" x="490" y="1200">Ekspor laporan penelitian</text>
+  <ellipse class="case" cx="1030" cy="1180" rx="185" ry="34"/>
+  <text class="case-label" x="1030" y="1180">Ekspor dataset, matriks, skor, ranking</text>
+  <ellipse class="case" cx="1480" cy="1180" rx="185" ry="34"/>
+  <text class="case-label" x="1480" y="1180">Ekspor daftar guru ke Excel</text>
+  <ellipse class="case" cx="1030" cy="1280" rx="185" ry="34"/>
+  <text class="case-label" x="1030" y="1280">Cetak / simpan halaman sebagai PDF</text>
+  <ellipse class="case" cx="1480" cy="1280" rx="185" ry="34"/>
+  <text class="case-label" x="1480" y="1280">Catat hash, waktu, bobot, tipe, strategi</text>
+
+  <g class="include-label">
+    <text x="714" y="217">«include»</text>
+    <text x="714" y="292">«include»</text>
+    <text x="714" y="507">«include»</text>
+    <text x="714" y="627">«include»</text>
+    <text x="714" y="913">«include»</text>
+    <text x="714" y="1183">«include»</text>
+    <text x="900" y="399" fill="#9a6b32">«extend»</text>
+  </g>
+  <text class="footer" x="275" y="1365">Satu aktor pengguna/peneliti; tidak ada login atau peran administrator terpisah pada implementasi saat ini.</text>
+  <text class="footer" x="275" y="1385">Benefit/Cost dan strategi missing adalah parameter analisis. Hasil merupakan rekomendasi berbasis kriteria, bukan keputusan mutlak mengenai kualitas guru.</text>
+</svg>

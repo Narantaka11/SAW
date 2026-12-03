@@ -2,6 +2,10 @@
 
 Aplikasi lokal untuk mendukung evaluasi guru SD berbasis kriteria dan metode Simple Additive Weighting (SAW). Hasilnya adalah rekomendasi berdasarkan parameter penelitian, bukan keputusan mutlak tentang kualitas seorang guru.
 
+Diagram use case aplikasi tersedia dalam format [SVG](docs/use-case-diagram.svg) dan sumber [PlantUML](docs/use-case-diagram.puml). Flowchart alur proses SAW tersedia dalam format [SVG](docs/flowchart-saw.svg) dan sumber [PlantUML](docs/flowchart-saw.puml).
+
+Paket [Black Box Testing dan UAT](Dokumen_Black_Box_Testing_dan_UAT_SAW_Guru.docx) memuat 50 kasus black-box, 15 skenario UAT, hasil smoke test yang telah dijalankan, dan formulir pencatatan/persetujuan pengguna. UAT manual belum dianggap selesai sebelum dieksekusi dan disetujui pemangku kepentingan.
+
 ## Prasyarat
 
 - PHP 8.2 atau lebih baru.

@@ -1,0 +1,50 @@
+@startuml
+title Flowchart Sistem SPK Evaluasi Guru SD - Metode SAW
+
+skinparam shadowing false
+skinparam backgroundColor #F7F9FC
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 15
+skinparam ArrowColor #52677D
+skinparam ActivityBorderColor #55799B
+skinparam ActivityBackgroundColor #FFFFFF
+skinparam ActivityDiamondBorderColor #42627E
+skinparam ActivityDiamondBackgroundColor #EAF2F8
+skinparam StartColor #315D81
+skinparam EndColor #315D81
+
+start
+:Pilih / muat workbook dataset;
+:Validasi sheet, kolom, ID,\ntipe nilai, duplikasi, dan rentang;
+if (Dataset valid?) then (Ya)
+  :Simpan data sumber tanpa mengubah NULL;
+  :Hitung statistik missing\nper kriteria dan guru lengkap;
+  if (Strategi missing values?) then (Complete Case)
+    :Simpan seluruh data;\nGunakan hanya guru lengkap\nuntuk pemeringkatan;
+  else (Median Imputation)
+    :Hitung median dari nilai tersedia;\nImputasi hanya untuk analisis,\npertahankan NULL sumber;
+  endif
+  :Konfigurasi Benefit/Cost,\nbobot, dan parameter skenario;
+  while (Bobot valid dan total = 1?) is (Tidak)
+    :Tampilkan validasi;\nPerbaiki bobot / konfigurasi;
+  endwhile (Ya)
+  :Bentuk matriks keputusan X;
+  if (Tipe kriteria?) then (Benefit)
+    :Normalisasi r_ij = x_ij / max(x_j);
+  else (Cost)
+    :Normalisasi r_ij = min(x_j) / x_ij;\nTolak jika penyebut nol;
+  endif
+  :Hitung skor V_i = SUM(w_j * r_ij);
+  :Urutkan skor menurun;\nTie-break berdasarkan ID guru;
+  if (Analisis sensitivitas diminta?) then (Ya)
+    :Hitung baseline dan lima skenario bobot;
+    :Bandingkan skor, ranking, Spearman,\nKendall Tau, displacement, dan Top-K;
+  endif
+  :Tampilkan dashboard, ranking,\ndetail, kualitas data, dan laporan;
+  :Simpan parameter dan hasil\nuntuk reproduksibilitas;
+  stop
+else (Tidak)
+  :Tampilkan kesalahan validasi;\nPerbaiki workbook;
+  stop
+endif
+@enduml
