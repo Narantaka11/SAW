@@ -1,9 +1,8 @@
 FROM php:8.2-apache
 
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends libpq-dev libzip-dev libxml2-dev \
-    && docker-php-ext-install -j"$(nproc)" dom \
-    && docker-php-ext-install -j"$(nproc)" xml simplexml xmlreader xmlwriter zip pdo_pgsql \
+    && apt-get install -y --no-install-recommends libpq-dev libzip-dev \
+    && docker-php-ext-install -j"$(nproc)" zip pdo_pgsql \
     && rm -rf /var/lib/apt/lists/*
 
 RUN sed -ri 's!/var/www/html!/var/www/html/public!g' /etc/apache2/sites-available/*.conf /etc/apache2/apache2.conf \
