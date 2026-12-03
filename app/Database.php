@@ -52,10 +52,20 @@ final class Database
             throw new InvalidArgumentException('DATABASE_URL harus menyertakan nama database.');
         }
 
-        $dsn = 'pgsql:host=' . rawurldecode((string) $parts['host'])
+        $host = rawurldecode((string) $parts['host']);
+        $dsn = 'pgsql:host=' . $host
             . ';port=' . (int) ($parts['port'] ?? 5432)
             . ';dbname=' . $databaseName
             . ';sslmode=' . $sslMode;
+
+        if (str_ends_with(strtolower($host), '.neon.tech')) {
+            $endpointId = explode('.', $host, 2)[0];
+            $endpointId = preg_replace('/-pooler$/i', '', $endpointId) ?? $endpointId;
+            if (!str_starts_with($endpointId, 'ep-')) {
+                throw new InvalidArgumentException('Hostname Neon tidak memiliki endpoint ID yang valid.');
+            }
+            $dsn .= ';options=endpoint=' . $endpointId;
+        }
 
         return new PDO($dsn, rawurldecode((string) $parts['user']), rawurldecode((string) ($parts['pass'] ?? '')), [
             PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
