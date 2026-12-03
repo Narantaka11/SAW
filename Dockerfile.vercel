@@ -16,7 +16,8 @@ RUN sed -ri 's!/var/www/html!/var/www/html/public!g' /etc/apache2/sites-availabl
 
 ENV APP_STORAGE_DIR=/tmp/saw-app \
     APP_READ_ONLY=true \
-    APP_REQUIRE_POSTGRES=true
+    APP_REQUIRE_POSTGRES=true \
+    APP_NEON_ENDPOINT_OPTION=false
 
 WORKDIR /var/www/html
 COPY . /var/www/html

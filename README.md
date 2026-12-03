@@ -63,15 +63,21 @@ Deployment Vercel memakai Container Runtime (Beta) melalui `Dockerfile.vercel` d
 5. Isi Neon dari komputer Anda setelah deployment: letakkan workbook di `storage\app\datasets\kandidat_saw_evaluasi_guru_sdmi.xlsx`, pastikan PHP lokal memiliki ekstensi `pdo_pgsql`, lalu jalankan:
 
    ```powershell
-   $env:DATABASE_URL = Read-Host "Masukkan pooled DATABASE_URL Neon"
+   $secureUrl = Read-Host "Masukkan pooled DATABASE_URL Neon" -AsSecureString
    try {
+       $env:APP_REQUIRE_POSTGRES = 'true'
+       $env:APP_NEON_ENDPOINT_OPTION = 'true'
+       $env:DATABASE_URL = ([System.Net.NetworkCredential]::new('', $secureUrl)).Password
        php -d memory_limit=512M bin\import-dataset.php
    } finally {
        Remove-Item Env:DATABASE_URL -ErrorAction SilentlyContinue
+       Remove-Item Env:APP_REQUIRE_POSTGRES -ErrorAction SilentlyContinue
+       Remove-Item Env:APP_NEON_ENDPOINT_OPTION -ErrorAction SilentlyContinue
+       $secureUrl.Dispose()
    }
    ```
 
-   Perintah ini mengirim baris dataset langsung dari komputer Anda ke database Neon dalam transaksi. Jangan membagikan nilai `DATABASE_URL`. Impor mengosongkan data aplikasi yang sudah ada pada database tujuan sebelum memuat dataset baru; gunakan database Neon khusus untuk aplikasi ini.
+   `APP_NEON_ENDPOINT_OPTION=true` diperlukan untuk client `libpq` lama seperti Laragon; Vercel memakai SNI dan harus membiarkannya `false`. Perintah ini mengirim baris dataset langsung dari komputer Anda ke database Neon dalam transaksi. Jangan membagikan nilai `DATABASE_URL`. Impor mengosongkan data aplikasi yang sudah ada pada database tujuan sebelum memuat dataset baru; gunakan database Neon khusus untuk aplikasi ini.
 6. Buka kembali deployment. Ranking dan analisis akan dihitung dari dataset yang tersimpan di Neon. API publik menolak impor dan perubahan pengaturan; cache perhitungan internal tetap dapat ditulis ke database.
 
 Folder penyimpanan di Vercel diarahkan ke `/tmp` dan bersifat sementara; karena itu file persisten disimpan di Neon, bukan filesystem container. Pastikan Anda berwenang memproses dan mempublikasikan ID/data guru sebelum memilih akses publik. Dataset yang diimpor akan tersedia melalui halaman dan API baca aplikasi.

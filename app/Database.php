@@ -58,7 +58,11 @@ final class Database
             . ';dbname=' . $databaseName
             . ';sslmode=' . $sslMode;
 
-        if (str_ends_with(strtolower($host), '.neon.tech')) {
+        $useNeonEndpointOption = filter_var(
+            getenv('APP_NEON_ENDPOINT_OPTION') ?: false,
+            FILTER_VALIDATE_BOOLEAN
+        );
+        if ($useNeonEndpointOption && str_ends_with(strtolower($host), '.neon.tech')) {
             $endpointId = explode('.', $host, 2)[0];
             $endpointId = preg_replace('/-pooler$/i', '', $endpointId) ?? $endpointId;
             if (!str_starts_with($endpointId, 'ep-')) {
