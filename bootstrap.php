@@ -2,7 +2,11 @@
 declare(strict_types=1);
 
 define('APP_ROOT', __DIR__);
-define('APP_STORAGE', APP_ROOT . DIRECTORY_SEPARATOR . 'storage' . DIRECTORY_SEPARATOR . 'app');
+$storageDirectory = getenv('APP_STORAGE_DIR');
+if (!is_string($storageDirectory) || trim($storageDirectory) === '') {
+    $storageDirectory = APP_ROOT . DIRECTORY_SEPARATOR . 'storage' . DIRECTORY_SEPARATOR . 'app';
+}
+define('APP_STORAGE', $storageDirectory);
 define('DATASET_DIRECTORY', APP_STORAGE . DIRECTORY_SEPARATOR . 'datasets');
 define('DATABASE_PATH', APP_STORAGE . DIRECTORY_SEPARATOR . 'saw.sqlite');
 define('DEFAULT_DATASET_PATH', DATASET_DIRECTORY . DIRECTORY_SEPARATOR . 'kandidat_saw_evaluasi_guru_sdmi.xlsx');

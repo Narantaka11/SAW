@@ -107,10 +107,10 @@ final class AnalysisService
             $value = $strategy === 'Complete Case'
                 ? 'CASE WHEN missing_mask = 0 THEN ' . $column . ' END'
                 : $column;
-            $expressions[] = 'MIN(' . $value . ') AS ' . $key . '_min';
-            $expressions[] = 'MAX(' . $value . ') AS ' . $key . '_max';
-            $expressions[] = 'SUM(CASE WHEN ' . $eligible . $column . ' = 0 THEN 1 ELSE 0 END) AS '
-                . $key . '_zeros';
+            $expressions[] = 'MIN(' . $value . ') AS "' . $key . '_min"';
+            $expressions[] = 'MAX(' . $value . ') AS "' . $key . '_max"';
+            $expressions[] = 'SUM(CASE WHEN ' . $eligible . $column . ' = 0 THEN 1 ELSE 0 END) AS "'
+                . $key . '_zeros"';
         }
         $row = $this->database->pdo()->query(
             'SELECT ' . implode(', ', $expressions) . ',
@@ -234,7 +234,7 @@ final class AnalysisService
         $limit = min(100, max(10, (int) ($parameters['limit'] ?? 25)));
         $search = trim((string) ($parameters['search'] ?? ''));
         $sortColumns = [
-            'id' => 't.id COLLATE BINARY',
+            'id' => $this->database->binarySortExpression('t.id'),
             'ACH' => 't.ach',
             'AKC' => 't.akc',
             'PBR' => 't.pbr',
@@ -281,8 +281,8 @@ final class AnalysisService
         $total = (int) $countStatement->fetchColumn();
 
         $statement = $this->database->pdo()->prepare(
-            'SELECT t.id, t.ach AS ACH, t.akc AS AKC, t.pbr AS PBR,
-                    t.pgp AS PGP, t.itb AS ITB, r.score, r.rank,
+            'SELECT t.id, t.ach AS "ACH", t.akc AS "AKC", t.pbr AS "PBR",
+                    t.pgp AS "PGP", t.itb AS "ITB", r.score, r.rank,
                     r.score - baseline.score AS score_change,
                     r.rank - baseline.rank AS rank_change,
                     t.missing_mask
@@ -291,7 +291,8 @@ final class AnalysisService
                     ON baseline.scenario_id = :baseline_scenario_id
                    AND baseline.teacher_rowid = r.teacher_rowid
              WHERE r.scenario_id = :scenario_id' . $where
-            . ' ORDER BY ' . $sort . ' ' . $direction . ', t.id COLLATE BINARY ASC
+            . ' ORDER BY ' . $sort . ' ' . $direction . ', '
+            . $this->database->binarySortExpression('t.id') . ' ASC
               LIMIT :limit OFFSET :offset'
         );
         foreach ($values as $key => $value) {
@@ -594,8 +595,8 @@ final class AnalysisService
         $expressions = ['COUNT(*) AS total'];
         foreach (SawCalculator::CRITERIA as $index => $criterion) {
             $mask = 1 << $index;
-            $expressions[] = 'SUM(CASE WHEN (missing_mask & ' . $mask . ') <> 0 THEN 1 ELSE 0 END) AS '
-                . $criterion['key'];
+            $expressions[] = 'SUM(CASE WHEN (missing_mask & ' . $mask . ') <> 0 THEN 1 ELSE 0 END) AS "'
+                . $criterion['key'] . '"';
         }
         $row = $this->database->pdo()->query(
             'SELECT ' . implode(', ', $expressions) . ' FROM teachers'
@@ -649,7 +650,8 @@ final class AnalysisService
         if ($kind === 'cleaned') {
             yield ['kd_guru_an', 'ACH', 'AKC', 'PBR', 'PGP', 'ITB'];
             $statement = $pdo->query(
-                'SELECT id, ach, akc, pbr, pgp, itb FROM teachers ORDER BY id COLLATE BINARY'
+                'SELECT id, ach, akc, pbr, pgp, itb FROM teachers ORDER BY '
+                . $this->database->binarySortExpression('id')
             );
             while ($row = $statement->fetch()) {
                 yield [$row['id'], $row['ach'], $row['akc'], $row['pbr'], $row['pgp'], $row['itb']];
@@ -666,7 +668,8 @@ final class AnalysisService
                 ? ' WHERE missing_mask = 0'
                 : '';
             $statement = $pdo->query(
-                'SELECT id, ach, akc, pbr, pgp, itb FROM teachers' . $where . ' ORDER BY id COLLATE BINARY'
+                'SELECT id, ach, akc, pbr, pgp, itb FROM teachers' . $where . ' ORDER BY '
+                . $this->database->binarySortExpression('id')
             );
             while ($row = $statement->fetch()) {
                 $values = [$row['id']];
@@ -793,10 +796,11 @@ final class AnalysisService
     {
         $pdo = $this->database->pdo();
         $statement = $pdo->prepare(
-            'SELECT COUNT(*), SUM((changed.rank - baseline.rank) * (changed.rank - baseline.rank)),
-                    SUM(ABS(changed.rank - baseline.rank)),
-                    SUM(CASE WHEN changed.rank <> baseline.rank THEN 1 ELSE 0 END),
-                    MAX(ABS(changed.rank - baseline.rank))
+            'SELECT COUNT(*) AS pair_count,
+                    SUM((changed.rank - baseline.rank) * (changed.rank - baseline.rank)) AS squared_displacement,
+                    SUM(ABS(changed.rank - baseline.rank)) AS absolute_displacement,
+                    SUM(CASE WHEN changed.rank <> baseline.rank THEN 1 ELSE 0 END) AS changed_count,
+                    MAX(ABS(changed.rank - baseline.rank)) AS maximum_displacement
              FROM rankings baseline
              JOIN rankings changed ON changed.run_key = baseline.run_key
                                   AND changed.teacher_id = baseline.teacher_id
@@ -974,7 +978,7 @@ final class AnalysisService
     private function rankingComparisonMetrics(string $runKey, string $scenario, array $aggregate): array
     {
         $pdo = $this->database->pdo();
-        $count = (int) ($aggregate['COUNT(*)'] ?? 0);
+        $count = (int) ($aggregate['pair_count'] ?? 0);
         if ($count === 0) {
             return [
                 'rankChanges' => null,
@@ -987,9 +991,9 @@ final class AnalysisService
             ];
         }
 
-        $sumSquared = (float) ($aggregate['SUM((changed.rank - baseline.rank) * (changed.rank - baseline.rank))'] ?? 0);
-        $rankChanges = (int) ($aggregate['SUM(CASE WHEN changed.rank <> baseline.rank THEN 1 ELSE 0 END)'] ?? 0);
-        $meanDisplacement = (float) ($aggregate['SUM(ABS(changed.rank - baseline.rank))'] ?? 0) / $count;
+        $sumSquared = (float) ($aggregate['squared_displacement'] ?? 0);
+        $rankChanges = (int) ($aggregate['changed_count'] ?? 0);
+        $meanDisplacement = (float) ($aggregate['absolute_displacement'] ?? 0) / $count;
         $spearman = $count <= 1
             ? null
             : 1.0 - (6.0 * $sumSquared) / ($count * ($count * $count - 1.0));
@@ -1037,7 +1041,7 @@ final class AnalysisService
         return [
             'rankChanges' => $rankChanges,
             'meanRankDisplacement' => $meanDisplacement,
-            'maximumRankDisplacement' => (int) ($aggregate['MAX(ABS(changed.rank - baseline.rank))'] ?? 0),
+            'maximumRankDisplacement' => (int) ($aggregate['maximum_displacement'] ?? 0),
             'spearman' => $spearman,
             'kendallTau' => $kendall,
             'topK' => $topK,
@@ -1165,9 +1169,10 @@ final class AnalysisService
         }
         $minimum = (float) $limits['minimum'];
         $maximum = (float) $limits['maximum'];
+        $bucketLimit = $this->database->driver() === 'pgsql' ? 'LEAST' : 'MIN';
         $statement = $this->database->pdo()->prepare(
             'SELECT CASE WHEN :range = 0 THEN 0
-                         ELSE MIN(9, CAST(((score - :minimum) / :range) * 10 AS INTEGER))
+                         ELSE ' . $bucketLimit . '(9, CAST(((score - :minimum) / :range) * 10 AS INTEGER))
                     END AS bucket,
                     COUNT(*) AS total
              FROM ranking_values WHERE scenario_id = :scenario_id
@@ -1198,8 +1203,8 @@ final class AnalysisService
             $value = $strategy === 'Complete Case'
                 ? 'CASE WHEN missing_mask = 0 THEN ' . $column . ' END'
                 : $column;
-            $expressions[] = 'MIN(' . $value . ') AS ' . $key . '_min';
-            $expressions[] = 'MAX(' . $value . ') AS ' . $key . '_max';
+            $expressions[] = 'MIN(' . $value . ') AS "' . $key . '_min"';
+            $expressions[] = 'MAX(' . $value . ') AS "' . $key . '_max"';
         }
 
         $row = $this->database->pdo()->query(

@@ -95,6 +95,7 @@
             </header>
 
             <div class="content" id="content">
+                <div class="callout callout-info" id="readonly-global-notice" hidden>Mode publik hanya-baca: impor dataset dan perubahan konfigurasi dinonaktifkan.</div>
                 <section class="page active" id="page-dashboard" data-title="Dashboard">
                     <div class="page-heading dashboard-heading">
                         <div><div class="eyebrow">SISTEM PENUNJANG KEPUTUSAN · 2025</div><h1>Evaluasi Guru SD dengan SAW</h1>

@@ -174,7 +174,8 @@ final class SawCalculator
         $score = implode(' + ', $scoreTerms);
         $sql = 'INSERT INTO ranking_values(scenario_id, teacher_rowid, score, rank)
                 SELECT :scenario_id, scored.teacher_rowid, scored.score,
-                       ROW_NUMBER() OVER (ORDER BY scored.score DESC, scored.id COLLATE BINARY ASC)
+                       ROW_NUMBER() OVER (ORDER BY scored.score DESC, '
+                    . $database->binarySortExpression('scored.id') . ' ASC)
                 FROM (
                     SELECT t.rowid AS teacher_rowid, t.id, (' . $score . ') AS score
                     FROM teachers t' . $where . '

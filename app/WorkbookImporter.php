@@ -39,10 +39,13 @@ final class WorkbookImporter
             }
 
             $pdo = $this->database->pdo();
+            $isPostgres = $this->database->driver() === 'pgsql';
             $rowsImported = 0;
+            $pendingRows = [];
+            $seenIds = [];
             $headers = null;
             $columnMap = [];
-            $insert = $pdo->prepare(
+            $insert = $isPostgres ? null : $pdo->prepare(
                 'INSERT INTO teachers(id, ach, akc, pbr, pgp, itb, missing_mask)
                  VALUES(:id, :ach, :akc, :pbr, :pgp, :itb, :missing_mask)'
             );
@@ -108,17 +111,41 @@ final class WorkbookImporter
                         $values[$parameter] = $value;
                     }
 
-                    try {
-                        $insert->execute([
-                            ':id' => $id,
-                            ...$values,
-                            ':missing_mask' => $missingMask,
-                        ]);
-                    } catch (PDOException $exception) {
-                        if ($exception->getCode() === '23000') {
-                            throw new RuntimeException('ID kd_guru_an duplikat pada baris ' . ($rowsImported + 2) . ': ' . $id . '.');
+                    if ($isPostgres) {
+                        if (isset($seenIds[$id])) {
+                            throw new RuntimeException(
+                                'ID kd_guru_an duplikat pada baris ' . ($rowsImported + 2) . ': ' . $id . '.'
+                            );
                         }
-                        throw $exception;
+                        $seenIds[$id] = true;
+                        $pendingRows[] = [
+                            'id' => $id,
+                            'ach' => $values[':ach'],
+                            'akc' => $values[':akc'],
+                            'pbr' => $values[':pbr'],
+                            'pgp' => $values[':pgp'],
+                            'itb' => $values[':itb'],
+                            'missing_mask' => $missingMask,
+                        ];
+                        if (count($pendingRows) >= 500) {
+                            $this->insertBatch($pdo, $pendingRows);
+                            $pendingRows = [];
+                        }
+                    } else {
+                        try {
+                            $insert->execute([
+                                ':id' => $id,
+                                ...$values,
+                                ':missing_mask' => $missingMask,
+                            ]);
+                        } catch (PDOException $exception) {
+                            if ($exception->getCode() === '23000') {
+                                throw new RuntimeException(
+                                    'ID kd_guru_an duplikat pada baris ' . ($rowsImported + 2) . ': ' . $id . '.'
+                                );
+                            }
+                            throw $exception;
+                        }
                     }
                     $rowsImported++;
                 }
@@ -129,6 +156,9 @@ final class WorkbookImporter
                 }
                 if ($rowsImported === 0) {
                     throw new RuntimeException('Dataset tidak berisi alternatif guru.');
+                }
+                if ($pendingRows !== []) {
+                    $this->insertBatch($pdo, $pendingRows);
                 }
 
                 $hash = hash_file('sha256', $path);
@@ -157,6 +187,27 @@ final class WorkbookImporter
             'sha256' => $hash,
             'processedAt' => $processedAt,
         ];
+    }
+
+    private function insertBatch(PDO $pdo, array $rows): void
+    {
+        $columns = ['id', 'ach', 'akc', 'pbr', 'pgp', 'itb', 'missing_mask'];
+        $groups = [];
+        $parameters = [];
+        foreach ($rows as $rowIndex => $row) {
+            $placeholders = [];
+            foreach ($columns as $column) {
+                $placeholder = ':' . $column . '_' . $rowIndex;
+                $placeholders[] = $placeholder;
+                $parameters[$placeholder] = $row[$column];
+            }
+            $groups[] = '(' . implode(', ', $placeholders) . ')';
+        }
+
+        $statement = $pdo->prepare(
+            'INSERT INTO teachers(' . implode(', ', $columns) . ') VALUES ' . implode(', ', $groups)
+        );
+        $statement->execute($parameters);
     }
 
     private function firstSheet(ZipArchive $zip): array

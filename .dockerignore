@@ -1,0 +1,13 @@
+.git
+.github
+.vercel
+.env
+.env.*
+!.env.example
+storage
+tests
+docs
+design-system
+*.sqlite*
+*.xlsx
+*.docx

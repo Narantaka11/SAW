@@ -120,12 +120,13 @@ function setSidebarOpen(open) {
 
 function showDatasetStatus() {
     const status = document.getElementById('dataset-status');
+    const readOnly = Boolean(state.status?.readOnly);
     if (!state.status?.hasDataset) {
-        status.textContent = 'Dataset belum dimuat';
+        status.textContent = readOnly ? 'Hanya-baca · dataset belum dimuat' : 'Dataset belum dimuat';
         status.classList.add('status-muted');
         return;
     }
-    status.textContent = `${formatNumber(state.status.dataset.rows)} guru dimuat`;
+    status.textContent = `${formatNumber(state.status.dataset.rows)} guru dimuat${readOnly ? ' · hanya-baca' : ''}`;
     status.classList.remove('status-muted');
 }
 
@@ -663,6 +664,19 @@ function renderTypeInputs(types = {}) {
         </select></label>`).join('');
 }
 
+function applyReadOnlyMode(readOnly) {
+    document.querySelector('[data-action="import"]').hidden = readOnly;
+    document.getElementById('dataset-file').disabled = readOnly;
+    document.querySelectorAll(
+        '#weights-form button[type="submit"], #reset-weights, #save-increased-weight, #save-types, #save-strategy, ' +
+        'input[name="missing-strategy"], ' +
+        '#weight-inputs input, #type-inputs select, #increased-weight'
+    ).forEach(control => {
+        control.disabled = readOnly;
+    });
+    document.getElementById('readonly-global-notice').hidden = !readOnly;
+}
+
 async function saveConfiguration(overrides = {}) {
     const response = await api('save-settings', {
         request: {
@@ -694,12 +708,15 @@ async function loadStatus() {
     showDatasetStatus();
     renderWeightInputs(status.configuration.weights);
     renderTypeInputs(status.configuration.types);
+    applyReadOnlyMode(Boolean(status.readOnly));
     document.getElementById('increased-weight').value = (status.configuration.increasedWeight * 100).toFixed(2);
     if (!status.hasDataset) {
         document.getElementById('dashboard-notice').hidden = false;
-        document.getElementById('dashboard-notice').textContent = status.sourceDatasetAvailable
-            ? 'Dataset sumber ditemukan. Impor dataset untuk menghitung statistik dan ranking berdasarkan data aktual.'
-            : 'Dataset tidak tersedia. Unggah workbook kandidat_saw_evaluasi_guru_sdmi.xlsx untuk memulai; tidak ada angka hasil yang dibuat.';
+        document.getElementById('dashboard-notice').textContent = status.readOnly
+            ? 'Dataset belum dimuat pada deployment hanya-baca. Pengelola perlu mengimpor workbook ke database sebelum hasil tersedia.'
+            : status.sourceDatasetAvailable
+                ? 'Dataset sumber ditemukan. Impor dataset untuk menghitung statistik dan ranking berdasarkan data aktual.'
+                : 'Dataset tidak tersedia. Unggah workbook kandidat_saw_evaluasi_guru_sdmi.xlsx untuk memulai; tidak ada angka hasil yang dibuat.';
         document.getElementById('winner-content').innerHTML = '<span class="empty-state">Data tidak tersedia</span>';
         document.getElementById('top-ten-body').innerHTML = '<tr><td colspan="8" class="empty-cell">Data tidak tersedia</td></tr>';
         renderMetadata('report-metadata');

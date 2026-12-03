@@ -24,9 +24,15 @@ try {
     $database = new Database();
     $service = new AnalysisService($database);
     $action = trim((string) ($_GET['action'] ?? 'status'));
+    $readOnly = filter_var(getenv('APP_READ_ONLY') ?: false, FILTER_VALIDATE_BOOLEAN);
+
+    if ($readOnly && in_array($action, ['import', 'save-settings'], true)) {
+        respond(['error' => 'Deployment ini hanya-baca; impor dataset dan perubahan pengaturan dinonaktifkan.'], 403);
+    }
 
     if ($action === 'status') {
         respond([
+            'readOnly' => $readOnly,
             'hasDataset' => $database->metadata('dataset_hash') !== null,
             'dataset' => $service->datasetInformation(),
             'configuration' => $service->configuration(),

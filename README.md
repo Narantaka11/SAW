@@ -51,3 +51,31 @@ Workbook yang tersedia hanya berisi sheet `Matriks_Kandidat`; codebook definisi 
 php tests\run.php
 php -l public\api.php
 ```
+
+## Deployment Vercel + Neon
+
+Vercel belum menyediakan runtime PHP Functions resmi untuk aplikasi ini. Deployment berikut memakai Container Runtime Vercel (Beta) melalui `Dockerfile` dan Neon PostgreSQL untuk penyimpanan persisten. SQLite lokal tetap dipakai saat `DATABASE_URL` tidak diatur.
+
+1. Hubungkan repository ke Vercel dan pastikan project memakai Container Runtime yang mendukung `Dockerfile` pada root repository.
+2. Tambahkan Neon melalui Vercel Marketplace. Atur `DATABASE_URL` memakai connection string PostgreSQL pooled Neon untuk environment Production (dan Preview bila diperlukan).
+3. Atur environment `APP_STORAGE_DIR=/tmp/saw-app`, `APP_READ_ONLY=true`, dan `APP_REQUIRE_POSTGRES=true`. Jangan menambahkan connection string atau file dataset ke Git.
+4. Deploy. Build sengaja tidak menyertakan SQLite lokal, workbook, dokumen penelitian, atau hasil ekspor. Jika database belum diisi, aplikasi menampilkan data belum tersedia.
+5. Isi Neon dari komputer Anda setelah deployment: letakkan workbook di `storage\app\datasets\kandidat_saw_evaluasi_guru_sdmi.xlsx`, pastikan PHP lokal memiliki ekstensi `pdo_pgsql`, lalu jalankan:
+
+   ```powershell
+   $env:DATABASE_URL = Read-Host "Masukkan pooled DATABASE_URL Neon"
+   try {
+       php -d memory_limit=512M bin\import-dataset.php
+   } finally {
+       Remove-Item Env:DATABASE_URL -ErrorAction SilentlyContinue
+   }
+   ```
+
+   Perintah ini mengirim baris dataset langsung dari komputer Anda ke database Neon dalam transaksi. Jangan membagikan nilai `DATABASE_URL`. Impor mengosongkan data aplikasi yang sudah ada pada database tujuan sebelum memuat dataset baru; gunakan database Neon khusus untuk aplikasi ini.
+6. Buka kembali deployment. Ranking dan analisis akan dihitung dari dataset yang tersimpan di Neon. API publik menolak impor dan perubahan pengaturan; cache perhitungan internal tetap dapat ditulis ke database.
+
+Folder penyimpanan di Vercel diarahkan ke `/tmp` dan bersifat sementara; karena itu file persisten disimpan di Neon, bukan filesystem container. Pastikan Anda berwenang memproses dan mempublikasikan ID/data guru sebelum memilih akses publik. Dataset yang diimpor akan tersedia melalui halaman dan API baca aplikasi.
+
+### Menjalankan container secara lokal
+
+Jika Docker tersedia, image yang sama dapat diuji dengan `docker build -t saw-guru .`. Tetapkan `DATABASE_URL` secara lokal dan jalankan container pada port 8080 untuk uji integrasi; jangan pernah menaruh kredensial pada Dockerfile atau commit ke repository. Uji deployment PostgreSQL membutuhkan ekstensi `pdo_pgsql` dan database yang dapat dijangkau.

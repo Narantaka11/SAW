@@ -2,3 +2,7 @@
 /storage/app/*.sqlite-shm
 /storage/app/*.sqlite-wal
 /storage/app/datasets/*.xlsx
+.env
+.env.*
+!.env.example
+.vercel/
